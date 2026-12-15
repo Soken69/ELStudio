@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>EL Studio – Portfolio photo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4f0;--fg:#1b1b1b;--mut:#777;--acc:#b5651d;--card:#e9e5de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#f2efe9;--mut:#999;--acc:#e0a060;--card:#1d1d1d}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,'Times New Roman',serif}
+header{text-align:center;padding:44px 20px 16px}
+h1{margin:0;font-size:2rem;letter-spacing:.25em;font-weight:400}
+header p{margin:8px 0 0;color:var(--mut);font:.9rem system-ui,sans-serif}
+#crumb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 16px 18px;font:.9rem system-ui,sans-serif;color:var(--mut)}
+#crumb button{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:2px 4px}
+#crumb b{font-weight:600;color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:1100px;margin:0 auto;padding:0 12px 40px}
+.fold{background:none;border:0;padding:0;color:var(--fg);text-align:left;cursor:pointer;font-family:system-ui,sans-serif}
+.cv{aspect-ratio:1/1;border-radius:10px;overflow:hidden;position:relative}
+.fold b{display:block;margin-top:8px;font-size:.95rem}
+.fold small{color:var(--mut);font-size:.78rem}
+.ph{aspect-ratio:4/5;border:0;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;background:var(--card)}
+.art{position:relative;width:100%;height:100%}
+.art::after{content:"© EL Studio";position:absolute;right:8px;top:8px;font:.7rem system-ui,sans-serif;color:rgba(255,255,255,.75);text-shadow:0 0 3px rgba(0,0,0,.7);z-index:2;pointer-events:none}
+.art::before{content:"";position:absolute;inset:0;z-index:1}
+.cv img,.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+footer{text-align:center;padding:24px 16px 40px;font:.85rem system-ui,sans-serif;color:var(--mut)}
+footer a{color:var(--acc);text-decoration:none}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10;padding:20px;color:#fff;font-family:system-ui,sans-serif}
+#lb.open{display:flex}
+#big{width:min(92vw,620px);aspect-ratio:4/5;max-height:72vh;border-radius:8px;overflow:hidden}
+#big img{object-fit:contain}
+#bar{display:flex;gap:24px;align-items:center;margin-top:14px;font-size:.9rem}
+#bar button,#x{background:none;border:0;color:#fff;font-size:2rem;cursor:pointer;padding:0 10px}
+#x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+.missing{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;color:white;font:.8rem system-ui,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none}
+.gallery-note{grid-column:1/-1;text-align:center;font:.9rem system-ui,sans-serif;color:var(--mut);margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>EL STUDIO</h1>
+<p>Photographie</p>
+</header>
+<nav id="crumb"><b>Accueil</b></nav>
+<main class="grid" id="view">
+  <div class="fold"><div class="cv" style="background:linear-gradient(135deg,#2f5d62,#e0a458)"></div><b>📁 Animaux</b><small>2 dossiers</small></div>
+  <div class="fold"><div class="cv" style="background:linear-gradient(135deg,#5b7553,#c9b37e)"></div><b>📁 Paysages</b><small>2 dossiers</small></div>
+  <div class="fold"><div class="cv" style="background:linear-gradient(135deg,#4a4e69,#c9ada7)"></div><b>📁 Monuments</b><small>1 dossier</small></div>
+  <div class="fold"><div class="cv" style="background:linear-gradient(135deg,#7a4e45,#e8c9a0)"></div><b>📁 Portraits</b><small>1 dossier</small></div>
+  <p class="gallery-note">Chargement de la galerie… Si ce message reste affiché, vérifiez que JavaScript est autorisé.</p>
+</main>
+<footer><div>© EL Studio – Toutes les photos sont protégées par le droit d’auteur. Reproduction interdite sans autorisation.</div><br>Instagram : <a href="https://www.instagram.com/elstudio.fr" target="_blank" rel="noopener">@elstudio.fr</a></footer>
+<div id="lb"><button id="x" aria-label="Fermer">×</button><div id="big"></div><div id="bar"><button id="pv" aria-label="Précédente">‹</button><span id="cap"></span><button id="nx" aria-label="Suivante">›</button></div></div>
+<script>
+/* ===== À MODIFIER : tes dossiers =====
+   Chaque thème contient des sous-dossiers ; "n" = nombre de photos du sous-dossier.
+   Sur ton hébergement, les photos sont rangées ainsi :
+   photos/<theme>/<sous-dossier>/1.jpg, 2.jpg, 3.jpg ...
+   Exemple : photos/animaux/poissons/1.jpg
+   (noms en minuscules, sans accents ni espaces : "Montagne" -> montagne) */
+var A=[
+ {nom:"Animaux",dossiers:[{nom:"Poissons",n:6},{nom:"Oiseaux",n:4}]},
+ {nom:"Paysages",dossiers:[{nom:"Montagne",n:6},{nom:"Mer",n:6}]},
+ {nom:"Monuments",dossiers:[{nom:"Divers",n:6}]},
+ {nom:"Portraits",dossiers:[{nom:"Divers",n:6}]}
+];
+/* ===== fin de la zone à modifier ===== */
+var G=[["#2f5d62","#e0a458"],["#5b7553","#c9b37e"],["#4a4e69","#c9ada7"],["#7a4e45","#e8c9a0"]];
+function sl(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function img(src){return '<img src="'+src+'" alt="" data-photo="'+src+'">'}
+// Une image absente affiche un message plutôt qu'une vignette vide.
+document.addEventListener("error",function(e){
+ var el=e.target;
+ if(el.tagName!=="IMG" || !el.hasAttribute("data-photo"))return;
+ var parent=el.parentNode;if(!parent)return;
+ var note=document.createElement("span");note.className="missing";note.textContent="Photo indisponible";
+ parent.replaceChild(note,el);
+},true);
+function bg(i){var g=G[i%G.length];return 'background:linear-gradient(135deg,'+g[0]+','+g[1]+')'}
+function src(t,d,i){return "photos/"+sl(A[t].nom)+"/"+sl(A[t].dossiers[d].nom)+"/"+i+".jpg"}
+var view=document.getElementById("view"),crumb=document.getElementById("crumb"),lb=document.getElementById("lb");
+var cur=[],list=[],idx=0;
+function go(a){cur=a;render()}
+function render(){
+ var h="",c='<button data-g="">Accueil</button>';
+ if(cur.length==0){c='<b>Accueil</b>'}
+ else{
+  if(cur.length==1)c+=' › <b>'+A[cur[0]].nom+'</b>';
+  else c+=' › <button data-g="'+cur[0]+'">'+A[cur[0]].nom+'</button> › <b>'+A[cur[0]].dossiers[cur[1]].nom+'</b>';
+ }
+ crumb.innerHTML=c;
+ crumb.querySelectorAll("button").forEach(function(b){b.onclick=function(){go(b.dataset.g===""?[]:[+b.dataset.g])}});
+ if(cur.length==0){
+  A.forEach(function(t,i){var n=t.dossiers.length;h+='<button class="fold" data-t="'+i+'"><div class="cv" style="'+bg(i)+'">'+img(src(i,0,1))+'</div><b>📁 '+t.nom+'</b><small>'+n+' dossier'+(n>1?'s':'')+'</small></button>'});
+  view.innerHTML=h;
+  view.querySelectorAll(".fold").forEach(function(b){b.onclick=function(){go([+b.dataset.t])}});
+ }else if(cur.length==1){
+  var t=cur[0];
+  A[t].dossiers.forEach(function(d,j){h+='<button class="fold" data-d="'+j+'"><div class="cv" style="'+bg(t+j)+'">'+img(src(t,j,1))+'</div><b>📁 '+d.nom+'</b><small>'+d.n+' photo'+(d.n>1?'s':'')+'</small></button>'});
+  view.innerHTML=h;
+  view.querySelectorAll(".fold").forEach(function(b){b.onclick=function(){go([t,+b.dataset.d])}});
+ }else{
+  var t=cur[0],d=cur[1],n=A[t].dossiers[d].n;list=[];
+  for(var i=1;i<=n;i++){list.push(src(t,d,i));h+='<button class="ph" data-i="'+(i-1)+'"><div class="art" style="'+bg(t+d+i)+'">'+img(src(t,d,i))+'</div></button>'}
+  view.innerHTML=h;
+  view.querySelectorAll(".ph").forEach(function(b){b.onclick=function(){open(+b.dataset.i)}});
+ }
+ window.scrollTo(0,0);
+}
+function open(i){idx=i;document.getElementById("big").innerHTML='<div class="art" style="'+bg(cur[0]+cur[1]+idx+1)+'">'+img(list[idx])+'</div>';document.getElementById("cap").textContent=(idx+1)+" / "+list.length;lb.classList.add("open")}
+document.getElementById("pv").onclick=function(){open((idx+list.length-1)%list.length)};
+document.getElementById("nx").onclick=function(){open((idx+1)%list.length)};
+document.getElementById("x").onclick=function(){lb.classList.remove("open")};
+lb.onclick=function(e){if(e.target==lb)lb.classList.remove("open")};
+document.addEventListener("contextmenu",function(e){e.preventDefault()});
+document.addEventListener("dragstart",function(e){e.preventDefault()});
+try{render()}catch(e){
+ console.error("EL Studio : erreur de galerie",e);
+ var note=document.createElement("p");note.className="gallery-note";note.textContent="La galerie n’a pas pu se charger. Veuillez réessayer.";view.appendChild(note);
+}
+</script>
+</body>
+</html>
